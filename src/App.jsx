@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, CircleAlert, FileText, Home, LogOut, NotebookPen, Plus, Settings, Sparkles, X } from 'lucide-react';
 import { api } from './api.js';
 import { Auth } from './Auth.jsx';
+import { Logo } from './Logo.jsx';
 import { Dashboard, InvoiceList, Notes } from './Dashboard.jsx';
 import { AiDraft, BusinessProfile, InvoiceEditor, InvoicePreview } from './InvoiceViews.jsx';
 
@@ -138,20 +139,21 @@ export function App() {
 
   return <div className="shell">
     <aside className="rail">
-      <a className="wordmark" href="#/">billnote<i /></a>
-      <a className="btn btn-stamp" href="#/ai"><Sparkles size={17} aria-hidden="true" />New with AI</a>
+      <Logo href="#/" />
+      <a className="btn btn-primary btn-block" href="#/ai"><Sparkles size={16} aria-hidden="true" />New with AI</a>
       <nav aria-label="Main">
-        {navigation.map(([href, label, Icon]) => <a key={href} href={`#${href}`} aria-current={isActive(href) ? 'page' : undefined}><Icon size={18} aria-hidden="true" />{label}</a>)}
+        {navigation.map(([href, label, Icon]) => <a key={href} href={`#${href}`} aria-current={isActive(href) ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{label}</a>)}
       </nav>
       <div className="rail-foot">
+        <span className="avatar" aria-hidden="true">{(profile.businessName || session.user.name || '?').trim().charAt(0).toUpperCase()}</span>
         <div className="rail-user"><strong>{profile.businessName || session.user.name}</strong><span>{session.user.email}</span></div>
-        <button className="btn btn-quiet" onClick={signOut} style={{ justifyContent: 'flex-start' }}><LogOut size={17} aria-hidden="true" />Sign out</button>
+        <button className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button>
       </div>
     </aside>
 
     <header className="topbar">
-      <a className="wordmark" href="#/">billnote<i /></a>
-      <button className="icon-btn" onClick={signOut} aria-label="Sign out"><LogOut size={20} /></button>
+      <Logo href="#/" />
+      <button className="icon-btn" onClick={signOut} aria-label="Sign out"><LogOut size={19} /></button>
     </header>
 
     <main className="main" id="main">{page()}</main>
@@ -159,7 +161,7 @@ export function App() {
     <nav className="tabbar" aria-label="Main">
       {[navigation[0], navigation[1], ['/ai', 'New', Plus], navigation[2], ['/settings', 'Business', Settings]].map(([href, label, Icon]) =>
         <a key={href} href={`#${href}`} className={href === '/ai' ? 'tab-new' : undefined} aria-current={isActive(href) ? 'page' : undefined}>
-          <span><Icon size={21} aria-hidden="true" /></span><span>{label}</span>
+          <span className="tab-icon"><Icon size={20} aria-hidden="true" /></span><span>{label}</span>
         </a>)}
     </nav>
 
@@ -186,7 +188,7 @@ function DeleteDialog({ invoice, onClose, onConfirm }) {
     {error && <p className="alert" role="alert" style={{ marginTop: 12 }}>{error}</p>}
     <div className="dialog-actions">
       <button className="btn btn-line" disabled={pending} onClick={onClose}>Keep it</button>
-      <button className="btn btn-stamp" disabled={pending} onClick={confirm}>{pending ? 'Deleting…' : 'Delete invoice'}</button>
+      <button className="btn btn-danger-solid" disabled={pending} onClick={confirm}>{pending ? 'Deleting…' : 'Delete invoice'}</button>
     </div>
   </dialog>;
 }

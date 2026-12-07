@@ -75,7 +75,7 @@ export function InvoiceEditor({ invoice, initial, onSave, onCancel }) {
   return <>
     <header className="page-head"><div>
       <Back onClick={onCancel}>{invoice ? 'Back to invoice' : 'Cancel'}</Back>
-      <h1 className="display">{invoice ? `Edit ${invoice.number}` : initial ? 'Check the draft' : 'New invoice'}</h1>
+      <h1>{invoice ? `Edit ${invoice.number}` : initial ? 'Check the draft' : 'New invoice'}</h1>
       {initial && !invoice && <p>AI filled this in. Fix anything that is missing, then save.</p>}
     </div></header>
 
@@ -139,7 +139,7 @@ export function InvoiceEditor({ invoice, initial, onSave, onCancel }) {
             </select></div>
           <Totals format={format.format} subtotal={toMoney(subtotal)} tax={toMoney(tax)} total={toMoney(subtotal + tax)} taxRate={values.taxRate} />
           {error && <p className="alert" role="alert">{error}</p>}
-          <button className="btn btn-solid btn-block" disabled={saving}>
+          <button className="btn btn-primary btn-block" disabled={saving}>
             {saving ? <LoaderCircle className="spin" size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}{saving ? 'Saving…' : 'Save invoice'}
           </button>
         </section>
@@ -158,7 +158,7 @@ export function AiDraft({ ai, onPrompt, onRun, onUseDraft, onManual, onBack }) {
   return <>
     <header className="page-head"><div>
       <Back onClick={onBack} />
-      <h1 className="display">Invoice from a description</h1>
+      <h1>Invoice from a description</h1>
       <p>Write it the way you would tell a friend. Thai or English both work.</p>
     </div></header>
     <div className="ai-layout">
@@ -170,7 +170,7 @@ export function AiDraft({ ai, onPrompt, onRun, onUseDraft, onManual, onBack }) {
           <button type="button" className="link-btn" disabled={ai.busy} onClick={() => onPrompt(samplePrompt)}>Fill in an example</button>
           <div className="page-actions" style={{ width: 'auto' }}>
             <button type="button" className="btn btn-line" disabled={ai.busy} onClick={onManual}>Write it myself</button>
-            <button className="btn btn-stamp" disabled={ai.busy || !ai.prompt.trim()}>
+            <button className="btn btn-primary" disabled={ai.busy || !ai.prompt.trim()}>
               {ai.busy ? <LoaderCircle className="spin" size={17} aria-hidden="true" /> : <Sparkles size={17} aria-hidden="true" />}{ai.busy ? 'Writing…' : 'Create invoice'}
             </button>
           </div>
@@ -180,19 +180,19 @@ export function AiDraft({ ai, onPrompt, onRun, onUseDraft, onManual, onBack }) {
       <section className="sheet" ref={resultRef} tabIndex={draft ? -1 : undefined} aria-live="polite" aria-busy={ai.busy}>
         {ai.error ? <p className="alert" role="alert">{ai.error}</p>
           : draft ? <>
-            <p className="eyebrow">Needs a quick check</p>
+            <p className="kicker">Needs a quick check</p>
             <h2 className="block-title" style={{ marginTop: 6 }}>{draft.customerName || 'Client name missing'}</h2>
             {draft.items?.length > 0 && <ul className="draft-list">{draft.items.map((item, index) => <li key={index}>
               <span>{item.description || 'Description missing'}</span>
               <span className="num">{item.unitPrice == null ? 'Price missing' : `${item.quantity} × ${format.format(item.unitPrice)}`}</span>
             </li>)}</ul>}
             {result.warnings?.length > 0 && <ul className="warnings">{result.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
-            <button className="btn btn-solid btn-block" onClick={() => onUseDraft(draft)}><PenLine size={17} aria-hidden="true" />Open and fix</button>
+            <button className="btn btn-primary btn-block" onClick={() => onUseDraft(draft)}><PenLine size={17} aria-hidden="true" />Open and fix</button>
             <p className="ai-source" style={{ marginTop: 10 }}>{result.source === 'ai' ? 'Read by AI' : 'Read by the built-in text reader'}</p>
           </>
             : <div className="empty" style={{ padding: '32px 8px' }}>
-              {ai.busy ? <><LoaderCircle className="spin" size={26} aria-hidden="true" /><p role="status">Reading your description…</p></>
-                : <><Sparkles size={26} aria-hidden="true" /><p>When everything is clear, the invoice is saved and opened for you. If something is missing, it shows up here first.</p></>}
+              {ai.busy ? <><LoaderCircle className="spin" size={22} aria-hidden="true" /><p role="status">Reading your description…</p></>
+                : <><Sparkles size={22} aria-hidden="true" /><p>When everything is clear, the invoice is saved and opened for you. If something is missing, it shows up here first.</p></>}
             </div>}
       </section>
     </div>
@@ -209,10 +209,10 @@ export function InvoicePreview({ invoice, profile, onStatus, onEdit, onBack, onD
 
   return <>
     <header className="page-head">
-      <div><Back onClick={onBack}>All invoices</Back><h1 className="display">{invoice.customerName}</h1></div>
+      <div><Back onClick={onBack}>All invoices</Back><h1>{invoice.customerName}</h1></div>
       <div className="page-actions">
         <button className="btn btn-line" onClick={onEdit}><PenLine size={17} aria-hidden="true" />Edit</button>
-        <button className="btn btn-solid" onClick={() => window.print()}><Printer size={17} aria-hidden="true" />Print or save PDF</button>
+        <button className="btn btn-primary" onClick={() => window.print()}><Printer size={17} aria-hidden="true" />Print or save PDF</button>
       </div>
     </header>
 
@@ -233,18 +233,18 @@ export function InvoicePreview({ invoice, profile, onStatus, onEdit, onBack, onD
           {seller.email && <div>{seller.email}</div>}
           {seller.taxId && <div>Tax ID {seller.taxId}</div>}
         </div>
-        <div className="paper-title"><h2>Invoice</h2><p>{invoice.number}</p></div>
+        <div className="paper-title"><h2>Invoice</h2><p className="paper-th">ใบแจ้งหนี้</p><p className="paper-no">{invoice.number}</p></div>
       </header>
       <div className="paper-meta">
         <div className="paper-party">
-          <span className="paper-label">Bill to</span>
+          <span className="paper-label">Bill to · ลูกค้า</span>
           <strong>{invoice.customerName}</strong>
           {invoice.customerAddress && <div className="prewrap">{invoice.customerAddress}</div>}
           {invoice.customerEmail && <div>{invoice.customerEmail}</div>}
         </div>
         <dl className="paper-dates">
-          <div><dt>Issued</dt><dd>{formatDate(invoice.issueDate)}</dd></div>
-          <div><dt>Due</dt><dd>{formatDate(invoice.dueDate)}</dd></div>
+          <div><dt>Issued · วันที่</dt><dd>{formatDate(invoice.issueDate)}</dd></div>
+          <div><dt>Due · ครบกำหนด</dt><dd>{formatDate(invoice.dueDate)}</dd></div>
           <div><dt>Currency</dt><dd>{invoice.currency}</dd></div>
         </dl>
       </div>
@@ -257,14 +257,14 @@ export function InvoicePreview({ invoice, profile, onStatus, onEdit, onBack, onD
       </table>
       <div className="paper-foot">
         <div className="paper-notes">
-          {seller.paymentDetails && <div><span className="paper-label">How to pay</span><p className="prewrap">{seller.paymentDetails}</p></div>}
-          {invoice.notes && <div><span className="paper-label">Note</span><p className="prewrap">{invoice.notes}</p></div>}
+          {seller.paymentDetails && <div><span className="paper-label">How to pay · การชำระเงิน</span><p className="prewrap">{seller.paymentDetails}</p></div>}
+          {invoice.notes && <div><span className="paper-label">Note · หมายเหตุ</span><p className="prewrap">{invoice.notes}</p></div>}
         </div>
         <Totals {...invoice} format={format.format} />
       </div>
       {(seller.stamp || seller.signature) && <footer className="paper-sign">
         {seller.stamp && <img className="paper-stamp" src={seller.stamp} alt="Company stamp" />}
-        <div className="paper-signature">{seller.signature && <img src={seller.signature} alt="Signature" />}<span>{seller.businessName}</span></div>
+        <div className="paper-signature">{seller.signature && <img src={seller.signature} alt="Signature" />}<span>{seller.businessName}</span><small>Authorised signature · ผู้มีอำนาจลงนาม</small></div>
       </footer>}
     </article>
   </>;
@@ -340,7 +340,7 @@ export function BusinessProfile({ profile, user, onSave, onSignOut }) {
   }
 
   return <>
-    <header className="page-head"><div><h1 className="display">Business details</h1><p>Printed on every invoice, including the ones you already made.</p></div></header>
+    <header className="page-head"><div><h1>Business details</h1><p>Printed on every invoice, including the ones you already made.</p></div></header>
     <form className="settings" onSubmit={submit}>
       <section className="sheet">
         <h2 className="block-title">From</h2>
@@ -364,7 +364,7 @@ export function BusinessProfile({ profile, user, onSave, onSignOut }) {
         <div className="assets">{assetFields.map(([field, label, caption]) => <AssetField key={field} field={field} label={label} caption={caption} value={values[field]} onChange={set} disabled={saving} />)}</div>
       </section>
       <div className="save-bar">
-        <button className="btn btn-solid" disabled={saving}>{saving ? <LoaderCircle className="spin" size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}{saving ? 'Saving…' : 'Save details'}</button>
+        <button className="btn btn-primary" disabled={saving}>{saving ? <LoaderCircle className="spin" size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}{saving ? 'Saving…' : 'Save details'}</button>
         {feedback && <p role={feedback.ok ? 'status' : 'alert'} className={feedback.ok ? 'notice' : 'alert'}>{feedback.text}</p>}
       </div>
       <section className="sheet" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
