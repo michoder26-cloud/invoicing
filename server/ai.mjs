@@ -466,7 +466,10 @@ async function chatCompletionDraft({ url, token, model }, prompt, document) {
       response_format: { type: 'json_schema', json_schema: { name: 'invoice_draft', strict: true, schema: draftSchema } },
     }),
   });
-  if (!response.ok) throw new Error(`Invoice model request failed (${response.status})`);
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => '')).slice(0, 300);
+    throw new Error(`Invoice model request failed (${response.status}) ${detail}`);
+  }
   const result = await response.json();
   const content = result.choices?.[0]?.message?.content;
   if (!content || result.choices[0].finish_reason === 'length') throw new Error('Incomplete invoice model response');

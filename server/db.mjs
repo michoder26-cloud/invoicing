@@ -69,8 +69,16 @@ let ready;
 function database() {
   ready ??= (async () => {
     const query = await openDatabase();
-    for (const statement of schema) await query(statement);
-    return query;
+    // Two cold starts can create the tables at the same moment; the loser retries once the winner is done.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        for (const statement of schema) await query(statement);
+        return query;
+      } catch (error) {
+        if (attempt >= 4) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 150 * attempt));
+      }
+    }
   })().catch((error) => { ready = undefined; throw error; });
   return ready;
 }
