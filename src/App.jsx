@@ -27,7 +27,10 @@ export function App() {
   const aiAbort = useRef(null);
 
   useEffect(() => {
-    const sync = () => { setPath(currentPath()); window.scrollTo(0, 0); };
+    const sync = () => {
+      setPath(currentPath()); window.scrollTo(0, 0);
+      requestAnimationFrame(() => document.querySelector('#main h1')?.focus({ preventScroll: true }));
+    };
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
@@ -138,6 +141,7 @@ export function App() {
   }
 
   return <div className="shell">
+    <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); document.querySelector('#main h1')?.focus(); }}>Skip to content</a>
     <aside className="rail">
       <Logo href="#/" />
       <a className="btn btn-primary btn-block" href="#/ai"><Sparkles size={16} aria-hidden="true" />New with AI</a>

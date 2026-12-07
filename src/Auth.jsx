@@ -4,9 +4,9 @@ import { api } from './api.js';
 import { Logo } from './Logo.jsx';
 
 const points = [
-  [FileText, 'Type the job in Thai or English', 'Client, work and price. Billnote lays it out as an invoice with totals and VAT.'],
+  [FileText, 'Type the job in Thai or English', 'Write the client, the work and the price. Billnote turns it into an invoice with totals and VAT.'],
   [ImagePlus, 'Your logo, stamp and signature', 'Upload them once. They are printed on every invoice.'],
-  [ReceiptText, 'Know who still owes you', 'Drafts, sent, overdue and paid, in one list.'],
+  [ReceiptText, 'Know who still owes you', 'See every draft, sent, overdue and paid invoice in one list.'],
 ];
 
 export function Auth({ onSignedIn }) {

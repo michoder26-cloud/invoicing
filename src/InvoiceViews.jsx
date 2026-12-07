@@ -75,7 +75,7 @@ export function InvoiceEditor({ invoice, initial, onSave, onCancel }) {
   return <>
     <header className="page-head"><div>
       <Back onClick={onCancel}>{invoice ? 'Back to invoice' : 'Cancel'}</Back>
-      <h1>{invoice ? `Edit ${invoice.number}` : initial ? 'Check the draft' : 'New invoice'}</h1>
+      <h1 tabIndex={-1}>{invoice ? `Edit ${invoice.number}` : initial ? 'Check the draft' : 'New invoice'}</h1>
       {initial && !invoice && <p>AI filled this in. Fix anything that is missing, then save.</p>}
     </div></header>
 
@@ -158,7 +158,7 @@ export function AiDraft({ ai, onPrompt, onRun, onUseDraft, onManual, onBack }) {
   return <>
     <header className="page-head"><div>
       <Back onClick={onBack} />
-      <h1>Invoice from a description</h1>
+      <h1 tabIndex={-1}>Invoice from a description</h1>
       <p>Write it the way you would tell a friend. Thai or English both work.</p>
     </div></header>
     <div className="ai-layout">
@@ -180,8 +180,7 @@ export function AiDraft({ ai, onPrompt, onRun, onUseDraft, onManual, onBack }) {
       <section className="sheet" ref={resultRef} tabIndex={draft ? -1 : undefined} aria-live="polite" aria-busy={ai.busy}>
         {ai.error ? <p className="alert" role="alert">{ai.error}</p>
           : draft ? <>
-            <p className="kicker">Needs a quick check</p>
-            <h2 className="block-title" style={{ marginTop: 6 }}>{draft.customerName || 'Client name missing'}</h2>
+            <h2 className="block-title">{draft.customerName || 'Client name missing'} <span className="status status-sent">Check before saving</span></h2>
             {draft.items?.length > 0 && <ul className="draft-list">{draft.items.map((item, index) => <li key={index}>
               <span>{item.description || 'Description missing'}</span>
               <span className="num">{item.unitPrice == null ? 'Price missing' : `${item.quantity} × ${format.format(item.unitPrice)}`}</span>
@@ -209,7 +208,7 @@ export function InvoicePreview({ invoice, profile, onStatus, onEdit, onBack, onD
 
   return <>
     <header className="page-head">
-      <div><Back onClick={onBack}>All invoices</Back><h1>{invoice.customerName}</h1></div>
+      <div><Back onClick={onBack}>All invoices</Back><h1 tabIndex={-1}>{invoice.customerName}</h1></div>
       <div className="page-actions">
         <button className="btn btn-line" onClick={onEdit}><PenLine size={17} aria-hidden="true" />Edit</button>
         <button className="btn btn-primary" onClick={() => window.print()}><Printer size={17} aria-hidden="true" />Print or save PDF</button>
@@ -340,7 +339,7 @@ export function BusinessProfile({ profile, user, onSave, onSignOut }) {
   }
 
   return <>
-    <header className="page-head"><div><h1>Business details</h1><p>Printed on every invoice, including the ones you already made.</p></div></header>
+    <header className="page-head"><div><h1 tabIndex={-1}>Business details</h1><p>Printed on every invoice, including the ones you already made.</p></div></header>
     <form className="settings" onSubmit={submit}>
       <section className="sheet">
         <h2 className="block-title">From</h2>

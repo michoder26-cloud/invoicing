@@ -11,12 +11,12 @@ export async function api(path, { method = 'GET', body, headers = {}, signal } =
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error('Could not connect to the server. Please try again.');
+    throw new Error('Billnote could not be reached. Check your internet connection and try again.');
   }
 
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
-    const error = new Error(data?.error || 'The request failed. Please try again.');
+    const error = new Error(data?.error || 'That did not work. Try again.');
     error.status = response.status;
     error.code = data?.code;
     throw error;

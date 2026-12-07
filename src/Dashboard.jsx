@@ -27,7 +27,7 @@ export function Dashboard({ invoices, ai, onAiPrompt, onRunAi, navigate }) {
 
   return <>
     <header className="page-head">
-      <div><h1>Overview</h1><p>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+      <div><h1 tabIndex={-1}>Overview</h1><p>{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
       <div className="page-actions">
         {currencies.length > 1 && <label className="currency-switch"><span className="sr-only">Currency</span>
           <select value={active} onChange={(event) => setCurrency(event.target.value)}>{currencies.map((code) => <option key={code}>{code}</option>)}</select>
@@ -121,7 +121,7 @@ export function InvoiceList({ invoices, navigate, initialFilter = 'all' }) {
   const counts = Object.fromEntries(filters.map(([value]) => [value, value === 'all' ? invoices.length : invoices.filter((invoice) => invoiceStatus(invoice) === value).length]));
   return <>
     <header className="page-head">
-      <div><h1>Invoices</h1><p>{invoices.length} in total</p></div>
+      <div><h1 tabIndex={-1}>Invoices</h1><p>{invoices.length} in total</p></div>
       <div className="page-actions">
         <button className="btn btn-line" onClick={() => navigate('/new')}><Plus size={16} aria-hidden="true" />New invoice</button>
         <button className="btn btn-primary" onClick={() => navigate('/ai')}><Sparkles size={16} aria-hidden="true" />New with AI</button>
@@ -153,7 +153,7 @@ export function Notes({ notes, onAdd, onRemove, onInvoice }) {
   }
 
   return <>
-    <header className="page-head"><div><h1>Notes</h1><p>Write down jobs as you finish them. Turn a note into an invoice when you are ready to bill.</p></div></header>
+    <header className="page-head"><div><h1 tabIndex={-1}>Notes</h1><p>Write down jobs as you finish them. Turn a note into an invoice when you are ready to bill.</p></div></header>
     <form className="panel quick" onSubmit={submit}>
       <div className="panel-head"><h2><label htmlFor="note-body">New note</label></h2></div>
       <textarea id="note-body" maxLength={5000} required value={body} onChange={(event) => setBody(event.target.value)} placeholder="Retouched 40 product photos for Siam Ceramics, 150 บาท each" />

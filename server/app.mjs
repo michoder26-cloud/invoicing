@@ -178,7 +178,7 @@ async function requireUser(request, _response, next) {
 }
 
 function confirmedInvoice(invoice) {
-  if (!invoice) throw new HttpError(404, 'Invoice not found.');
+  if (!invoice) throw new HttpError(404, 'This invoice no longer exists. It may have been deleted.');
   return invoice;
 }
 
@@ -194,7 +194,7 @@ api.use((request, response, next) => {
     const origin = request.get('origin');
     const requestOrigin = `${request.protocol}://${request.get('host')}`;
     if (request.get('sec-fetch-site') === 'cross-site' || (origin && origin !== requestOrigin)) {
-      throw new HttpError(403, 'Requests from another site are blocked.');
+      throw new HttpError(403, 'This request came from another website, so Billnote blocked it.');
     }
   }
   next();
@@ -210,7 +210,7 @@ api.post('/auth/register', authLimit, parsePost, async (request, response) => {
   const name = text(input.name, 'your name', 150, { required: true });
   const email = emailAddress(input.email, 'email', true);
   if (typeof input.password !== 'string' || input.password.length < 8 || input.password.length > 128) {
-    invalid('The password must be 8–128 characters long.');
+    invalid('The password must be 8 to 128 characters long.');
   }
   const salt = randomBytes(16).toString('hex');
   const hash = (await passwordKey(input.password, salt)).toString('hex');
@@ -266,7 +266,7 @@ api.patch('/invoices/:id/status', parsePost, requireUser, async (request, respon
 });
 
 api.delete('/invoices/:id', requireUser, async (request, response) => {
-  if (!await removeInvoice(request.user.id, request.params.id)) throw new HttpError(404, 'Invoice not found.');
+  if (!await removeInvoice(request.user.id, request.params.id)) throw new HttpError(404, 'This invoice no longer exists. It may have been deleted.');
   response.json({ ok: true });
 });
 
@@ -284,7 +284,7 @@ api.post('/notes', parsePost, requireUser, async (request, response) => {
 });
 
 api.delete('/notes/:id', requireUser, async (request, response) => {
-  if (!await removeNote(request.user.id, request.params.id)) throw new HttpError(404, 'Note not found.');
+  if (!await removeNote(request.user.id, request.params.id)) throw new HttpError(404, 'This note no longer exists. It may have been deleted.');
   response.json({ ok: true });
 });
 
@@ -336,9 +336,9 @@ app.use('/api', api);
 
 export function handleErrors(error, _request, response, next) {
   if (response.headersSent) return next(error);
-  if (error.type === 'entity.too.large') return response.status(413).json({ error: 'The submitted data is too large.' });
-  if (error.status === 400 && !(error instanceof HttpError)) return response.status(400).json({ error: 'The submitted data is not valid.' });
+  if (error.type === 'entity.too.large') return response.status(413).json({ error: 'This is too large to save. Use smaller images for the logo, stamp and signature.' });
+  if (error.status === 400 && !(error instanceof HttpError)) return response.status(400).json({ error: 'Billnote could not read what was sent. Reload the page and try again.' });
   if (error instanceof HttpError) return response.status(error.status).json({ error: error.message });
   console.error('Server error', error);
-  return response.status(500).json({ error: 'A server error occurred. Please try again.' });
+  return response.status(500).json({ error: 'Something went wrong on our side. Wait a moment and try again.' });
 }
