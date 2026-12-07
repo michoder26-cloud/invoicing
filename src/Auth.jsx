@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { FileText, ImagePlus, LoaderCircle, ReceiptText } from 'lucide-react';
 import { api } from './api.js';
-import { Logo } from './Logo.jsx';
 
 const points = [
-  [FileText, 'Type the job in Thai or English', 'Write the client, the work and the price. Billnote turns it into an invoice with totals and VAT.'],
-  [ImagePlus, 'Your logo, stamp and signature', 'Upload them once. They are printed on every invoice.'],
-  [ReceiptText, 'Know who still owes you', 'See every draft, sent, overdue and paid invoice in one list.'],
+  [FileText, 'Keep your invoices', 'Without an account, your work lives only in this browser. Saving an account keeps it safe.'],
+  [ImagePlus, 'Open them anywhere', 'Sign in on your phone or another computer and see the same invoices, notes and business details.'],
+  [ReceiptText, 'Nothing is lost', 'Everything you made before saving moves into the new account.'],
 ];
 
-export function Auth({ onSignedIn }) {
-  const [mode, setMode] = useState('login');
+// Shown inside the app. Guests use it to save their work as an account, or to sign in to one they already have.
+export function Auth({ guest, onSignedIn }) {
+  const [mode, setMode] = useState(guest ? 'register' : 'login');
   const [values, setValues] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,16 +24,19 @@ export function Auth({ onSignedIn }) {
     setBusy(true); setError('');
     try {
       const body = register ? values : { email: values.email, password: values.password };
-      onSignedIn(await api(register ? '/auth/register' : '/auth/login', { method: 'POST', body }));
+      onSignedIn(await api(register ? '/auth/register' : '/auth/login', { method: 'POST', body }), register);
     } catch (failure) { setError(failure.message); setBusy(false); }
   }
 
-  return <div className="auth">
-    <header className="auth-top"><Logo /></header>
-    <main className="auth-main">
-      <div className="auth-card">
-        <h1>{register ? 'Create your account' : 'Sign in'}</h1>
-        <p className="auth-sub">{register ? 'Free to use. Your invoices stay private to your account.' : 'Invoices for freelancers in Thailand.'}</p>
+  const title = register ? 'Save your account' : 'Sign in';
+  const sub = register
+    ? 'Add an email and password so you can keep your invoices and open them on any device.'
+    : guest ? 'Signing in opens that account. What you made without an account stays behind, so save it first if you need it.' : 'Sign in to your Billnote account.';
+
+  return <>
+    <header className="page-head"><div><h1 tabIndex={-1}>{title}</h1><p>{sub}</p></div></header>
+    <div className="account">
+      <section className="auth-card">
         <form onSubmit={submit}>
           {register && <div className="field"><label htmlFor="auth-name">Your name or business</label>
             <input id="auth-name" autoComplete="name" required maxLength={150} value={values.name} onChange={set('name')} /></div>}
@@ -45,14 +48,14 @@ export function Auth({ onSignedIn }) {
           {error && <p className="alert" role="alert">{error}</p>}
           <button className="btn btn-primary btn-block" disabled={busy}>
             {busy && <LoaderCircle className="spin" size={18} aria-hidden="true" />}
-            {busy ? 'One moment…' : register ? 'Create account' : 'Sign in'}
+            {busy ? 'One moment…' : register ? 'Save account' : 'Sign in'}
           </button>
         </form>
-        <p className="auth-alt">{register ? 'Already have an account?' : 'New to Billnote?'} <button type="button" className="link-btn" onClick={switchMode}>{register ? 'Sign in' : 'Create an account'}</button></p>
-      </div>
-      <ul className="auth-points">
-        {points.map(([Icon, title, text]) => <li key={title}><Icon size={18} aria-hidden="true" /><div><strong>{title}</strong><span>{text}</span></div></li>)}
-      </ul>
-    </main>
-  </div>;
+        <p className="auth-alt">{register ? 'Already have an account?' : 'No account yet?'} <button type="button" className="link-btn" onClick={switchMode}>{register ? 'Sign in' : 'Save this work as an account'}</button></p>
+      </section>
+      {register && <ul className="auth-points">
+        {points.map(([Icon, heading, text]) => <li key={heading}><Icon size={18} aria-hidden="true" /><div><strong>{heading}</strong><span>{text}</span></div></li>)}
+      </ul>}
+    </div>
+  </>;
 }

@@ -37,6 +37,9 @@ const schema = [
     expires_at BIGINT NOT NULL
   )`,
   'CREATE INDEX IF NOT EXISTS sessions_expiration ON sessions(expires_at)',
+  // Guest accounts have no email or password until the person saves the account.
+  'ALTER TABLE users ALTER COLUMN email DROP NOT NULL',
+  'ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL',
   `CREATE TABLE IF NOT EXISTS invoice_sequences (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     year TEXT NOT NULL,
@@ -97,7 +100,20 @@ export async function createUser(name, email, passwordHash) {
   const user = { id: randomUUID(), name, email };
   await query('INSERT INTO users (id, name, email, password_hash) VALUES ($1, $2, $3, $4)',
     [user.id, name, email, passwordHash]);
+  return { ...user, guest: false };
+}
+
+export async function createGuest() {
+  const user = { id: randomUUID(), name: '', email: null, guest: true };
+  await query('INSERT INTO users (id, name) VALUES ($1, $2)', [user.id, user.name]);
   return user;
+}
+
+// Turns a guest into a full account, keeping its invoices, notes and business details.
+export async function claimGuest(userId, name, email, passwordHash) {
+  const [row] = await query(`UPDATE users SET name = $2, email = $3, password_hash = $4
+    WHERE id = $1 AND email IS NULL RETURNING id, name, email`, [userId, name, email, passwordHash]);
+  return row && { ...row, guest: false };
 }
 
 export async function findUser(email) {
@@ -108,6 +124,9 @@ export async function findUser(email) {
 export async function startSession(userId, durationMs) {
   const now = Date.now();
   await query('DELETE FROM sessions WHERE expires_at <= $1', [now]);
+  // Guests that nobody can open any more (no live session) are removed after a day.
+  await query(`DELETE FROM users WHERE email IS NULL AND created_at < now() - interval '1 day'
+    AND NOT EXISTS (SELECT 1 FROM sessions WHERE sessions.user_id = users.id)`);
   const token = randomBytes(32).toString('base64url');
   await query('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)',
     [hashToken(token), userId, now + durationMs]);
@@ -116,7 +135,7 @@ export async function startSession(userId, durationMs) {
 
 export async function findSessionUser(token) {
   if (!token) return undefined;
-  const [row] = await query(`SELECT users.id, users.name, users.email FROM sessions
+  const [row] = await query(`SELECT users.id, users.name, users.email, users.email IS NULL AS guest FROM sessions
     JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = $1 AND sessions.expires_at > $2`,
   [hashToken(token), Date.now()]);
   return row;
@@ -129,7 +148,7 @@ export async function endSession(token) {
 export async function readProfile(user) {
   const [row] = await query('SELECT profile FROM users WHERE id = $1', [user.id]);
   return row?.profile ? JSON.parse(row.profile) : {
-    businessName: user.name, email: user.email, address: '', taxId: '', paymentDetails: '',
+    businessName: user.name, email: user.email ?? '', address: '', taxId: '', paymentDetails: '',
     logo: '', stamp: '', signature: '',
   };
 }

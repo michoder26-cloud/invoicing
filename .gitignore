@@ -9,3 +9,4 @@ dist/
 test/local-test-account.json
 .vercel
 .env*
+test/local-guest-account.json

@@ -36,6 +36,34 @@ test('signed-out session is empty and protected routes refuse', async () => {
   assert.equal((await call('/invoices')).status, 401);
 });
 
+test('guest can work without an account, then save it and keep everything', async () => {
+  const guest = await call('/auth/guest', { method: 'POST' });
+  assert.equal(guest.status, 201);
+  assert.equal(guest.data.user.guest, true);
+  assert.equal(guest.data.user.email, null);
+  assert.equal((await call('/auth/guest', { method: 'POST' })).data.user.id, guest.data.user.id, 'a second call reuses the guest');
+  const created = await call('/invoices', { method: 'POST', body: {
+    customerName: 'Guest Client', issueDate: '2026-12-01', dueDate: '2026-12-15', currency: 'THB', taxRate: 0,
+    items: [{ description: 'Logo', quantity: 1, unitPrice: 1000 }],
+  } });
+  assert.equal(created.status, 201);
+  await call('/notes', { method: 'POST', body: { body: 'Guest note' } });
+  const saved = await call('/auth/register', { method: 'POST', body: { name: 'Guest Saved', email: 'guest@example.com', password: 'password123' } });
+  assert.equal(saved.status, 201);
+  assert.equal(saved.data.user.id, guest.data.user.id, 'the same account is kept');
+  assert.equal(saved.data.user.guest, false);
+  assert.equal(saved.data.invoices.length, 1);
+  assert.equal(saved.data.notes.length, 1);
+  await call('/auth/logout', { method: 'POST' });
+  const back = await call('/auth/login', { method: 'POST', body: { email: 'guest@example.com', password: 'password123' } });
+  assert.equal(back.data.invoices[0].customerName, 'Guest Client');
+  await call('/auth/logout', { method: 'POST' });
+  const fresh = await call('/auth/guest', { method: 'POST' });
+  assert.notEqual(fresh.data.user.id, guest.data.user.id);
+  assert.equal(fresh.data.invoices.length, 0, 'a new guest sees nothing from other accounts');
+  await call('/auth/logout', { method: 'POST' });
+});
+
 test('register, sign out, sign in', async () => {
   const registered = await call('/auth/register', { method: 'POST', body: { name: 'Mali', email: 'Mali@Example.com', password: 'password123' } });
   assert.equal(registered.status, 201);

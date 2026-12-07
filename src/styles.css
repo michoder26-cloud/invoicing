@@ -140,6 +140,12 @@ html { accent-color: var(--brand); caret-color: var(--brand); scrollbar-color: v
 .rail-user { font-size: 12.5px; min-width: 0; flex: 1; }
 .rail-user strong, .rail-user span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rail-user strong { color: #fff; font-weight: 600; }
+.rail-guest { flex-direction: column; align-items: stretch; gap: var(--s3); }
+.rail-guest .rail-user span { white-space: normal; }
+.rail-guest .btn { background: transparent; color: #fff; border-color: #3a3f4d; }
+.rail-guest .btn:hover, .rail-guest .btn[aria-current='page'] { background: var(--side-2); border-color: #4a5060; }
+.topbar-save { color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; padding: 8px 12px; border: 1px solid #3a3f4d; border-radius: var(--radius); margin-right: var(--s2); }
+.account { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 340px); gap: var(--s7); align-items: start; }
 .rail .icon-btn { color: var(--side-text); }
 .rail .icon-btn:hover { background: var(--side-2); color: #fff; }
 .main { margin-left: var(--rail); padding: var(--s6) var(--s6) var(--s7); max-width: calc(1240px + var(--rail)); }
@@ -359,7 +365,7 @@ dialog.dialog p { color: var(--ink-2); }
   .editor { grid-template-columns: 1fr; }
   .editor-side { position: static; max-width: 480px; width: 100%; justify-self: end; }
   .two-col, .ai-layout { grid-template-columns: 1fr; }
-  .auth-main { grid-template-columns: minmax(0, 400px); }
+  .auth-main, .account { grid-template-columns: minmax(0, 420px); }
   .auth-points { display: none; }
 }
 

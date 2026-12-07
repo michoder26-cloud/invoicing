@@ -1,6 +1,6 @@
 # Billnote
 
-Invoicing for freelancers. Sign in, describe the job in plain Thai or English (client, work, price), and Billnote turns it into a proper invoice with your logo, stamp, signature and payment details. You can also write invoices by hand, keep notes of finished jobs, track what is paid, and print or save any invoice as an A4 PDF. Works on phones.
+Invoicing for freelancers. Open it and start: no sign-up is needed (each visitor gets a guest account kept in their browser, and can save it as a real account with email and password at any time without losing anything). Describe the job in plain Thai or English (client, work, price), and Billnote turns it into a proper invoice with your logo, stamp, signature and payment details. You can also write invoices by hand, keep notes of finished jobs, track what is paid, and print or save any invoice as an A4 PDF. Works on phones.
 
 ## How it is built
 

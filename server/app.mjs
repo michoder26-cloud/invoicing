@@ -4,12 +4,13 @@ import express from 'express';
 import { DEFAULT_CURRENCY } from '../shared/invoice-defaults.js';
 import { aiStatus, detectDraftCurrency, generateDraft } from './ai.mjs';
 import {
-  addNote, createInvoice, createUser, endSession, findSessionUser, findUser, listInvoices, listNotes, readInvoice,
+  addNote, claimGuest, createGuest, createInvoice, createUser, endSession, findSessionUser, findUser, listInvoices, listNotes, readInvoice,
   readProfile, removeInvoice, removeNote, saveInvoice, saveProfile, startSession, UNIQUE_VIOLATION,
 } from './db.mjs';
 
 const SESSION_COOKIE = 'billnote_session';
 const SESSION_LENGTH = 30 * 24 * 60 * 60 * 1000;
+const GUEST_SESSION_LENGTH = 365 * 24 * 60 * 60 * 1000;
 const MAX_IMAGE_BYTES = 400 * 1024;
 const scryptAsync = promisify(scrypt);
 const FAKE_PASSWORD_HASH = `${randomBytes(16).toString('hex')}:${randomBytes(64).toString('hex')}`;
@@ -141,8 +142,9 @@ function cookieOptions(request) {
 
 async function signIn(request, response, user, status = 200) {
   await endSession(getToken(request));
-  const token = await startSession(user.id, SESSION_LENGTH);
-  response.cookie(SESSION_COOKIE, token, { ...cookieOptions(request), maxAge: SESSION_LENGTH });
+  const length = user.guest ? GUEST_SESSION_LENGTH : SESSION_LENGTH;
+  const token = await startSession(user.id, length);
+  response.cookie(SESSION_COOKIE, token, { ...cookieOptions(request), maxAge: length });
   response.status(status).json(await workspace(user));
 }
 
@@ -214,13 +216,23 @@ api.post('/auth/register', authLimit, parsePost, async (request, response) => {
   }
   const salt = randomBytes(16).toString('hex');
   const hash = (await passwordKey(input.password, salt)).toString('hex');
+  const current = await findSessionUser(getToken(request));
   let user;
-  try { user = await createUser(name, email, `${salt}:${hash}`); }
-  catch (error) {
+  try {
+    // A guest who registers keeps everything made so far.
+    user = current?.guest ? await claimGuest(current.id, name, email, `${salt}:${hash}`) : undefined;
+    user ??= await createUser(name, email, `${salt}:${hash}`);
+  } catch (error) {
     if (error.code === UNIQUE_VIOLATION) throw new HttpError(409, 'An account with this email already exists. Sign in instead.');
     throw error;
   }
   await signIn(request, response, user, 201);
+});
+
+api.post('/auth/guest', authLimit, async (request, response) => {
+  const current = await findSessionUser(getToken(request));
+  if (current) return response.json(await workspace(current));
+  await signIn(request, response, await createGuest(), 201);
 });
 
 api.post('/auth/login', authLimit, parsePost, async (request, response) => {
@@ -232,7 +244,7 @@ api.post('/auth/login', authLimit, parsePost, async (request, response) => {
   const [salt, hash] = (account?.password_hash ?? FAKE_PASSWORD_HASH).split(':');
   const matches = timingSafeEqual(await passwordKey(password, salt), Buffer.from(hash, 'hex'));
   if (!account || !matches) throw new HttpError(401, 'The email or password is incorrect.');
-  await signIn(request, response, { id: account.id, name: account.name, email: account.email });
+  await signIn(request, response, { id: account.id, name: account.name, email: account.email, guest: false });
 });
 
 api.post('/auth/logout', async (request, response) => {

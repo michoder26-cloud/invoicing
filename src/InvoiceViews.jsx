@@ -367,8 +367,13 @@ export function BusinessProfile({ profile, user, onSave, onSignOut }) {
         {feedback && <p role={feedback.ok ? 'status' : 'alert'} className={feedback.ok ? 'notice' : 'alert'}>{feedback.text}</p>}
       </div>
       <section className="sheet" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <div><strong>Signed in as</strong><div style={{ color: 'var(--muted)' }}>{user.email}</div></div>
-        <button type="button" className="btn btn-line" onClick={onSignOut}><LogOut size={17} aria-hidden="true" />Sign out</button>
+        {user.guest ? <>
+          <div><strong>Not saved yet</strong><div style={{ color: 'var(--muted)' }}>Save an account to keep these details and open them on other devices.</div></div>
+          <a className="btn btn-primary" href="#/account">Save account</a>
+        </> : <>
+          <div><strong>Signed in as</strong><div style={{ color: 'var(--muted)' }}>{user.email}</div></div>
+          <button type="button" className="btn btn-line" onClick={onSignOut}><LogOut size={17} aria-hidden="true" />Sign out</button>
+        </>}
       </section>
     </form>
   </>;

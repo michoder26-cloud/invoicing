@@ -36,7 +36,9 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    api('/session').then((data) => setSession(data.user ? data : null)).catch((error) => setBootError(error.message));
+    // No sign-in wall: anyone without a session gets a guest account and can start right away.
+    api('/session').then((data) => data.user ? data : api('/auth/guest', { method: 'POST' }))
+      .then(setSession).catch((error) => setBootError(error.message));
   }, []);
 
   useEffect(() => {
@@ -110,16 +112,22 @@ export function App() {
 
   async function signOut() {
     await api('/auth/logout', { method: 'POST' }).catch(() => {});
-    setSession(null);
+    setSession(undefined);
     setAi({ prompt: '', busy: false, result: null, error: '', key: null });
     navigate('/');
+    api('/auth/guest', { method: 'POST' }).then(setSession).catch((error) => setBootError(error.message));
+  }
+
+  function signedIn(data, saved) {
+    setSession(data);
+    navigate('/');
+    notify(saved ? 'Account saved. Everything you made is kept.' : 'Signed in.');
   }
 
   if (bootError) return <div className="boot"><div className="empty"><p className="alert" role="alert">{bootError}</p><button className="btn btn-line" onClick={() => location.reload()}>Try again</button></div></div>;
   if (session === undefined) return <div className="boot" role="status">Opening Billnote…</div>;
-  if (!session) return <Auth onSignedIn={(data) => { setSession(data); navigate('/'); }} />;
-
   const { invoices, profile, notes } = session;
+  const guest = session.user.guest;
   const [route, search = ''] = path.split('?');
   const match = route.match(/^\/invoices\/([^/]+)(\/edit)?$/);
   const selected = match && invoices.find((invoice) => invoice.id === match[1]);
@@ -129,6 +137,8 @@ export function App() {
     if (path === '/') return <Dashboard invoices={invoices} profile={profile} ai={ai} onAiPrompt={(prompt) => setAi((current) => ({ ...current, prompt }))} onRunAi={runAi} navigate={navigate} />;
     if (route === '/invoices') return <InvoiceList key={search} invoices={invoices} navigate={navigate} initialFilter={new URLSearchParams(search).get('status') || 'all'} />;
     if (path === '/notes') return <Notes notes={notes} onAdd={addNote} onRemove={(id) => removeNote(id).catch((error) => notify(error.message, 'error'))} onInvoice={runAi} />;
+    if (path === '/account') return guest ? <Auth guest onSignedIn={signedIn} />
+      : <div className="empty"><p>You are signed in as {session.user.email}.</p><button className="btn btn-line" onClick={() => navigate('/')}>Back to overview</button></div>;
     if (path === '/settings') return <BusinessProfile key={session.user.id} profile={profile} user={session.user} onSignOut={signOut}
       onSave={async (values) => { const saved = await api('/profile', { method: 'PUT', body: values }); update(() => ({ profile: saved.profile })); notify('Business details saved.'); }} />;
     if (path === '/ai') return <AiDraft ai={ai} onPrompt={(prompt) => setAi((current) => ({ ...current, prompt, result: null, error: '' }))} onRun={runAi}
@@ -148,16 +158,20 @@ export function App() {
       <nav aria-label="Main">
         {navigation.map(([href, label, Icon]) => <a key={href} href={`#${href}`} aria-current={isActive(href) ? 'page' : undefined}><Icon size={17} aria-hidden="true" />{label}</a>)}
       </nav>
-      <div className="rail-foot">
+      {guest ? <div className="rail-foot rail-guest">
+        <div className="rail-user"><strong>Not saved yet</strong><span>Your work is kept in this browser only.</span></div>
+        <a className="btn btn-line btn-sm" href="#/account" aria-current={route === '/account' ? 'page' : undefined}>Save account</a>
+      </div> : <div className="rail-foot">
         <span className="avatar" aria-hidden="true">{(profile.businessName || session.user.name || '?').trim().charAt(0).toUpperCase()}</span>
         <div className="rail-user"><strong>{profile.businessName || session.user.name}</strong><span>{session.user.email}</span></div>
         <button className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button>
-      </div>
+      </div>}
     </aside>
 
     <header className="topbar">
       <Logo href="#/" />
-      <button className="icon-btn" onClick={signOut} aria-label="Sign out"><LogOut size={19} /></button>
+      {guest ? <a className="topbar-save" href="#/account">Save account</a>
+        : <button className="icon-btn" onClick={signOut} aria-label="Sign out"><LogOut size={19} /></button>}
     </header>
 
     <main className="main" id="main">{page()}</main>
