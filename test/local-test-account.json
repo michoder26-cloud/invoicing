@@ -1,0 +1,6 @@
+{
+  "note": "Test account for the local development database (.data/pglite) only. Not used in production.",
+  "name": "Mali Studio",
+  "email": "mali@billnote.test",
+  "password": "local-test-pass-1"
+}
