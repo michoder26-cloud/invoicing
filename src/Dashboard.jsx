@@ -50,7 +50,7 @@ export function Dashboard({ invoices, ai, onAiPrompt, onRunAi, navigate }) {
         <span className="hint">Describe the job. AI fills in the invoice.</span>
       </div>
       <textarea id="quick-ai" maxLength={5000} value={ai.prompt} onChange={(event) => onAiPrompt(event.target.value)} disabled={ai.busy}
-        placeholder={'Baan Rim Nam Café, logo design 8,000 บาท, menu 2 pages at 1,500 each, VAT 7%, due in 14 days'} />
+        placeholder={'Baan Rim Nam Café, logo design €800, menu 2 pages at €150 each, VAT 20%, due in 14 days'} />
       <div className="quick-bar">
         <button className="btn btn-primary" disabled={ai.busy || !ai.prompt.trim()}>
           {ai.busy ? <LoaderCircle className="spin" size={16} aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
@@ -156,7 +156,7 @@ export function Notes({ notes, onAdd, onRemove, onInvoice }) {
     <header className="page-head"><div><h1 tabIndex={-1}>Notes</h1><p>Write down jobs as you finish them. Turn a note into an invoice when you are ready to bill.</p></div></header>
     <form className="panel quick" onSubmit={submit}>
       <div className="panel-head"><h2><label htmlFor="note-body">New note</label></h2></div>
-      <textarea id="note-body" maxLength={5000} required value={body} onChange={(event) => setBody(event.target.value)} placeholder="Retouched 40 product photos for Siam Ceramics, 150 บาท each" />
+      <textarea id="note-body" maxLength={5000} required value={body} onChange={(event) => setBody(event.target.value)} placeholder="Retouched 40 product photos for Siam Ceramics, €15 each" />
       <div className="quick-bar"><button className="btn btn-primary" disabled={busy || !body.trim()}>{busy ? 'Saving…' : 'Save note'}</button></div>
     </form>
     {error && <p className="alert" role="alert" style={{ marginTop: 12 }}>{error}</p>}

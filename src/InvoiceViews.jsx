@@ -5,10 +5,10 @@ import { DEFAULT_CURRENCY } from '../shared/invoice-defaults.js';
 import { StatusTag } from './Dashboard.jsx';
 
 const currencies = [
-  ['THB', 'Thai baht'], ['USD', 'US dollar'], ['EUR', 'Euro'], ['GBP', 'British pound'],
+  ['EUR', 'Euro'], ['THB', 'Thai baht'], ['USD', 'US dollar'], ['GBP', 'British pound'],
   ['JPY', 'Japanese yen'], ['SGD', 'Singapore dollar'], ['AUD', 'Australian dollar'],
 ];
-const samplePrompt = 'Client: Baan Rim Nam Café\nLogo design 8,000 บาท\nMenu design: 2 pages at 1,500 บาท each\nVAT 7%\nDue in 14 days\nNotes: Thank you for your business.';
+const samplePrompt = 'Client: Baan Rim Nam Café\nLogo design €800\nMenu design: 2 pages at €150 each\nVAT 20%\nDue in 14 days\nNotes: Thank you for your business.';
 const dateFormatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const formatDate = (value) => value ? dateFormatter.format(new Date(`${value}T00:00:00Z`)) : '—';
 const moneyFormatter = (currency) => new Intl.NumberFormat('en-GB', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' });

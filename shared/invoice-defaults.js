@@ -1,1 +1,1 @@
-export const DEFAULT_CURRENCY = 'THB';
+export const DEFAULT_CURRENCY = 'EUR';
