@@ -7,3 +7,5 @@ dist/
 .vercel
 .claude/
 test/local-test-account.json
+.vercel
+.env*
